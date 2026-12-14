@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cheese tasting card</title>
+<meta name="claude:search" content="A cheese tasting card and journal. Fill in a cheese's name, creamery, origin, milk, rind and price, rate it with stars, pick its texture and plot its flavors on a sixteen-spoke radar wheel, then save it to a personal tasting log. A beige ruled card on a black ground with a wax-red accent, like a cheesemonger's tasting sheet or wine tasting notes.">
+<meta name="theme-color" content="#141210">
+<meta name="description" content="A cheese tasting card and journal: rate, describe and plot the flavor of every cheese you taste.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cheese card">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--ground:#141210;--pale:#f1e9d2;--dim:#b9ae94;--card:light-dark(#f3ecd8,#26221c);--ink:light-dark(#17140f,#f1e9d2);--muted:light-dark(#655d4c,#aaa08a);--wax:light-dark(#b8141a,#ff6a5c);--paste:light-dark(#f2c14e,#d9a63a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--ground);color:var(--pale);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--wax);outline-offset:2px}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid currentColor;background:none;font-weight:600}
+.btn.pri{background:var(--wax);border-color:var(--wax);color:#fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{max-width:1240px;margin:auto;padding:calc(28px + env(safe-area-inset-top,0px)) max(16px,4vw,env(safe-area-inset-right,0px)) 18px max(16px,4vw,env(safe-area-inset-left,0px))}
+h1{font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}
+main{max-width:1240px;margin:auto;padding:0 max(16px,4vw,env(safe-area-inset-right,0px)) calc(56px + env(safe-area-inset-bottom,0px)) max(16px,4vw,env(safe-area-inset-left,0px));display:grid;gap:28px;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}
+@media(max-width:980px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);color:var(--ink);border:2px solid #000;border-radius:16px;padding:10px;display:grid;gap:6px;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr)}
+@media(max-width:560px){.card{grid-template-columns:minmax(0,1fr)}}
+.full{grid-column:1/-1}
+.box{border:2px solid var(--ink);border-radius:6px;padding:10px 12px}
+.box h2{font-size:14px;font-weight:600;margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid var(--ink);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:4px 4px 6px}
+.bar>div{display:flex;gap:8px;flex-wrap:wrap}
+#mode{font-weight:800;font-size:18px}
+#msg{color:var(--wax);font-size:14px;width:100%;margin:0}
+#msg:empty{display:none}
+</style>
+<header><h1>Cheese tasting card</h1></header>
+
+<main>
+<section class="card" aria-label="Tasting card">
+  <div class="bar full">
+    <span id="mode">New tasting</span>
+    <div><button class="btn" id="new" type="button">New card</button><button class="btn pri" id="save" type="button">Save tasting</button></div>
+    <p id="msg" role="alert"></p>
+  </div>
+
+  <style>
+  .desc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px}
+  .w{grid-column:1/-1}
+  .f{display:grid;font-size:13px;color:var(--muted)}
+  .f input{font-size:16px;color:var(--ink);border:0;border-bottom:1.5px solid var(--ink);background:transparent;padding:6px 2px;min-height:40px;border-radius:0}
+  .f input:focus-visible{outline:none;border-bottom:3px solid var(--wax)}
+  #name{font-size:22px;font-weight:800}
+  </style>
+  <div class="box full desc">
+    <label class="f w">Cheese name<input id="name" autocomplete="off" spellcheck="false"></label>
+    <label class="f">Creamery<input id="creamery" autocomplete="off"></label>
+    <label class="f">Origin<input id="origin" autocomplete="off" placeholder="Region, country"></label>
+    <label class="f">Date tasted<input id="date" type="date"></label>
+    <label class="f">Rind<input id="rind" list="rinds" autocomplete="off"></label>
+    <label class="f w">Price<input id="price" autocomplete="off" placeholder="e.g. $24/lb"></label>
+    <datalist id="rinds"><option>Bloomy</option><option>Washed</option><option>Natural</option><option>Waxed</option><option>Ash-coated</option><option>Cloth-bound</option><option>Leaf-wrapped</option><option>Rindless</option></datalist>
+  </div>
+
+  <style>
+  #milk{display:flex;flex-wrap:wrap;gap:6px}
+  .chip input{position:absolute;opacity:0;pointer-events:none}
+  .chip span{display:flex;align-items:center;min-height:40px;padding:0 12px;border:1.5px solid var(--ink);border-radius:999px;font-size:15px;cursor:pointer;user-select:none}
+  .chip input:checked+span{background:var(--ink);color:var(--card)}
+  .chip input:focus-visible+span{outline:3px solid var(--wax);outline-offset:2px}
+  .chip.raw span{border-style:dashed}
+  #notes{width:100%;min-height:150px;height:calc(100% - 34px);resize:vertical;border:0;background:transparent;font-size:16px;line-height:1.5;color:var(--ink);padding:2px}
+  #notes:focus-visible{outline:2px solid var(--wax)}
+  </style>
+  <div class="box">
+    <h2>Milk</h2>
+    <div id="milk"></div>
+  </div>
+  <div class="box">
+    <h2><label for="notes">Notes</label></h2>
+    <textarea id="notes" placeholder="Aroma, mouthfeel, finish, pairings…"></textarea>
+  </div>
+
+  <style>
+  .side{display:grid;gap:6px;align-content:start}
+  #stars{display:flex;gap:2px}
+  #stars button{width:44px;height:44px;padding:8px;border:0;background:none;border-radius:6px}
+  #stars svg{width:100%;height:100%;fill:transparent;stroke:var(--ink);stroke-width:34;overflow:visible}
+  #stars .on svg{fill:var(--wax);stroke:var(--wax)}
+  #stars:hover button svg{stroke:var(--wax)}
+  #tex{display:grid}
+  #tex button{display:flex;align-items:center;gap:12px;min-height:44px;border:0;background:none;padding:0 4px;text-align:left;font-size:15px}
+  #tex .seg{width:16px;align-self:stretch;border:1.5px solid var(--ink);border-bottom-style:dotted;border-top:0;background:var(--card)}
+  #tex button:first-child .seg{border-top:1.5px solid var(--ink);border-radius:10px 10px 0 0}
+  #tex button:last-child .seg{border-bottom-style:solid;border-radius:0 0 10px 10px}
+  #tex .on .seg{background:var(--ink)}
+  #tex .on{font-weight:800}
+  .hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+  </style>
+  <div class="side">
+    <div class="box">
+      <h2>Rating <span id="rlab" class="hint" style="margin:0"></span></h2>
+      <div id="stars" role="radiogroup" aria-label="Rating"></div>
+    </div>
+    <div class="box">
+      <h2>Texture</h2>
+      <div id="tex" role="radiogroup" aria-label="Texture"></div>
+    </div>
+  </div>
+
+  <style>
+  .wheelbox{display:flex;flex-direction:column}
+  #wheel{width:100%;max-width:480px;display:block;margin:4px auto 0;cursor:crosshair;user-select:none;-webkit-user-select:none}
+  .ring{fill:none;stroke:var(--ink);stroke-opacity:.3}
+  .ring.out{stroke-opacity:1;stroke-width:2}
+  .spoke{stroke:var(--ink);stroke-opacity:.25}
+  #poly{fill:var(--paste);fill-opacity:.85;stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round;transition:d .25s}
+  .dot{fill:var(--card);stroke:var(--ink);stroke-opacity:.45}
+  .dot.on{fill:var(--wax);stroke:var(--ink);stroke-opacity:1;stroke-width:1.5}
+  .lab{cursor:pointer;outline:none}
+  .lab text{font-size:15px;fill:var(--muted)}
+  .lab.on text{fill:var(--ink);font-weight:800}
+  .lab:focus-visible text{fill:var(--wax);text-decoration:underline}
+  .lab tspan{fill:var(--wax);font-weight:800}
+  #top{margin:4px 0 0;font-size:15px}
+  #clearw{font-size:13px;min-height:32px;padding:0 12px;border-width:1.5px}
+  </style>
+  <div class="box wheelbox">
+    <h2>Flavor wheel <button class="btn" id="clearw" type="button">Clear</button></h2>
+    <svg id="wheel" viewBox="-58 -6 416 312" role="group" aria-label="Flavor wheel, each flavor scored 0 to 5"></svg>
+    <p id="top"></p>
+    <p class="hint">Tap a ring on a spoke to score that flavor from 1 to 5, or drag outward. Tap the same dot again to clear it. With a keyboard, tab to a flavor name and use the arrow keys.</p>
+  </div>
+</section>
+
+<style>
+.journal h2{font-size:28px;line-height:1.05;margin:0;font-weight:800}
+#status{color:var(--dim);font-size:14px;margin:6px 0 16px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;border-top:2px solid var(--pale);border-bottom:2px solid var(--pale);padding:12px 0;margin-bottom:16px}
+.stats b{display:block;font-size:clamp(26px,4vw,36px);line-height:1.05;font-weight:800;overflow-wrap:anywhere}
+.stats b.acc{color:var(--paste)}
+.stats span{font-size:13px;color:var(--dim)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tools input,.tools select{min-height:44px;border-radius:999px;border:1.5px solid #5a5244;background:#1f1c17;color:var(--pale);padding:0 14px;font-size:16px}
+.tools input{flex:1 1 180px}
+#list{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px}
+.ent{background:var(--card);color:var(--ink);border:2px solid #000;border-radius:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;overflow:hidden}
+.ent.cur{outline:3px solid var(--paste);outline-offset:-1px}
+.ent .open{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;text-align:left;border:0;background:none;padding:10px 12px;color:inherit}
+.ent .open:hover b{text-decoration:underline}
+.mini{width:64px;height:64px}
+.mini circle{fill:none;stroke:var(--ink);stroke-opacity:.35}
+.mini path{fill:var(--paste);stroke:var(--ink);stroke-width:5;stroke-linejoin:round}
+.meta{display:grid;font-size:14px;color:var(--muted);line-height:1.35}
+.meta b{font-size:17px;color:var(--ink);overflow-wrap:anywhere}
+.meta .st{color:var(--wax);letter-spacing:1px}
+.del{border:0;border-left:1.5px solid var(--ink);background:none;padding:0 14px;font-size:14px;min-width:44px;color:var(--ink)}
+.del:hover{background:var(--wax);color:#fff}
+.empty{border:2px dashed #5a5244;border-radius:12px;padding:28px 18px;color:var(--dim);text-align:center}
+.backup{display:flex;flex-wrap:wrap;gap:8px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--pale);color:#141210;border-radius:999px;padding:6px 8px 6px 18px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px #0008;max-width:calc(100vw - 32px);font-size:15px;transition:opacity .2s,transform .2s}
+#toast[hidden]{display:flex;opacity:0;pointer-events:none;transform:translate(-50%,12px)}
+#toast button{min-height:36px;border-radius:999px;border:0;background:#141210;color:var(--pale);padding:0 14px;font-weight:600}
+#toast button[hidden]{display:none}
+</style>
+<aside class="journal" aria-label="Tasting journal">
+  <h2>Tasting journal</h2>
+  <p id="status">Loading your journal…</p>
+  <div class="stats">
+    <div><b id="sN">0</b><span>cheeses tasted</span></div>
+    <div><b id="sA" class="acc">–</b><span>average rating</span></div>
+    <div><b id="sF">–</b><span>strongest flavor overall</span></div>
+  </div>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Search name, creamery, notes" aria-label="Search the journal">
+    <select id="sort" aria-label="Sort"><option value="date">Newest first</option><option value="rating">Top rated</option><option value="name">A to Z</option></select>
+  </div>
+  <ul id="list"></ul>
+  <div class="backup"><button class="btn" id="export" type="button">Export backup</button><button class="btn" id="import" type="button">Import backup</button><button class="btn" id="copy" type="button">Copy as JSON</button><input id="file" type="file" accept="application/json,.json" hidden></div>
+</aside>
+</main>
+<div id="toast" role="status" hidden><span id="tmsg"></span><button id="tundo" type="button" hidden>Undo</button></div>
+
+<script>
+{
+const FL=['grassy','herbal','caramel','nutty','earthy','moldy','stinky','robust','buttery','lactic','crumbly','crystalline','salty','sweet','sharp','lemon'];
+const MILK=['Buffalo','Cow','Goat','Sheep','Other'];
+const TEX=['Runny','Soft','Semi-soft','Semi-firm','Firm','Hard'];
+const STAR='M259.3 17.8L194 150.2 47.9 171.5c-26.2 3.8-36.7 36.1-17.7 54.6l105.7 103-25 145.5c-4.5 26.3 23.2 46 46.4 33.7L288 439.6l130.7 68.7c23.2 12.2 50.9-7.4 46.4-33.7l-25-145.5 105.7-103c19-18.5 8.5-50.8-17.7-54.6L382 150.2 316.7 17.8c-11.7-23.6-45.6-23.9-57.4 0z';
+const TEXT=['name','creamery','origin','date','rind','price','notes'];
+const LS='cheese-journal-v1',DR='cheese-draft-v1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const zero=()=>Object.fromEntries(FL.map(f=>[f,0]));
+const blank=()=>({id:null,name:'',creamery:'',origin:'',date:today(),rind:'',price:'',milk:[],raw:false,notes:'',rating:0,texture:'',flavors:zero()});
+const norm=t=>({...blank(),...(t||{}),flavors:{...zero(),...((t&&t.flavors)||{})},milk:Array.isArray(t&&t.milk)?[...t.milk]:[]});
+const pt=(i,v)=>[150+Math.cos(i*Math.PI/8)*v*20,150+Math.sin(i*Math.PI/8)*v*20];
+const polyD=fl=>FL.some(f=>fl[f]>0)?'M'+FL.map((f,i)=>pt(i,fl[f]||0).map(n=>n.toFixed(1)).join(' ')).join('L')+'Z':'';
+const nice=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d||'');return m?new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):''};
+
+let cur=blank(),items=[],store=null,gotData=false,undoFn=null,tTimer=0;
+
+/* ---------- static parts ---------- */
+$('#milk').innerHTML=MILK.map(m=>`<label class="chip"><input type="checkbox" value="${m}"><span>${m}</span></label>`).join('')+`<label class="chip raw"><input type="checkbox" id="raw"><span>Raw milk</span></label>`;
+$('#stars').innerHTML=[1,2,3,4,5].map(n=>`<button type="button" role="radio" data-n="${n}" aria-label="${n} star${n>1?'s':''}"><svg viewBox="0 0 576 512" aria-hidden="true"><path d="${STAR}"/></svg></button>`).join('');
+$('#tex').innerHTML=TEX.map(t=>`<button type="button" role="radio" data-t="${t}"><span class="seg"></span>${t}</button>`).join('');
+
+const W=$('#wheel');
+let s='';
+for(let r=1;r<=5;r++)s+=`<circle class="ring${r==5?' out':''}" cx="150" cy="150" r="${r*20}"/>`;
+FL.forEach((f,i)=>{const[x,y]=pt(i,5);s+=`<line class="spoke" x1="150" y1="150" x2="${x}" y2="${y}"/>`});
+s+='<path id="poly" d=""/>';
+FL.forEach((f,i)=>{for(let v=1;v<=5;v++){const[x,y]=pt(i,v);s+=`<circle class="dot" data-i="${i}" data-v="${v}" cx="${x}" cy="${y}" r="${v==1?3:4.5}"/>`}});
+FL.forEach((f,i)=>{const a=i*Math.PI/8,c=Math.cos(a),x=150+c*116,y=150+Math.sin(a)*116+(Math.sin(a)>.9?6:Math.sin(a)<-.9?-4:0);
+  const an=Math.abs(c)<.25?'middle':c>0?'start':'end';
+  s+=`<g class="lab" data-i="${i}" tabindex="0" role="slider" aria-label="${cap(f)}" aria-valuemin="0" aria-valuemax="5"><text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${an}" dominant-baseline="middle">${cap(f)}<tspan dx="4"></tspan></text></g>`});
+W.innerHTML=s;
+const dots=[...W.querySelectorAll('.dot')],labs=[...W.querySelectorAll('.lab')];
+
+/* ---------- render ---------- */
+function bits(){
+  [...$('#stars').children].forEach((b,i)=>{b.classList.toggle('on',i<cur.rating);b.setAttribute('aria-checked',i+1===cur.rating)});
+  $('#rlab').textContent=cur.rating?cur.rating+' of 5':'';
+  [...$('#tex').children].forEach(b=>{const on=b.dataset.t===cur.texture;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});
+  $('#milk').querySelectorAll('input[value]').forEach(c=>c.checked=cur.milk.includes(c.value));
+  $('#raw').checked=!!cur.raw;
+  wheel();
+}
+function wheel(){
+  $('#poly').setAttribute('d',polyD(cur.flavors));
+  dots.forEach(d=>{const on=cur.flavors[FL[d.dataset.i]]==d.dataset.v;d.classList.toggle('on',on);d.setAttribute('r',on?6.5:d.dataset.v==1?3:4.5)});
+  labs.forEach((g,i)=>{const v=cur.flavors[FL[i]];g.classList.toggle('on',v>0);g.setAttribute('aria-valuenow',v);g.querySelector('tspan').textContent=v?v:''});
+  const top=FL.filter(f=>cur.flavors[f]>0).sort((a,b)=>cur.flavors[b]-cur.flavors[a]).slice(0,4);
+  $('#top').innerHTML=top.length?'<b>Strongest:</b> '+top.map(f=>`${cap(f)} ${cur.flavors[f]}`).join(' · '):'<b>No flavors scored yet.</b>';
+}
+function mode(){$('#mode').textContent=cur.id?'Editing saved tasting':'New tasting'}
+function fill(){TEXT.forEach(k=>$('#'+k).value=cur[k]||'');bits();mode();$('#msg').textContent='';list()}
+function draft(){try{localStorage.setItem(DR,JSON.stringify(cur))}catch{}}
+function changed(){draft()}
+
+/* ---------- inputs ---------- */
+TEXT.forEach(k=>$('#'+k).addEventListener('input',e=>{cur[k]=e.target.value;if(k==='name')$('#msg').textContent='';changed()}));
+$('#milk').addEventListener('change',e=>{const c=e.target;if(c.id==='raw')cur.raw=c.checked;else cur.milk=MILK.filter(m=>$(`#milk input[value="${m}"]`).checked);changed()});
+$('#stars').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n;cur.rating=cur.rating===n?0:n;bits();changed()});
+$('#tex').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur.texture=cur.texture===b.dataset.t?'':b.dataset.t;bits();changed()});
+const setFl=(f,v)=>{cur.flavors[f]=v;wheel();changed()};
+const toSvg=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(W.getScreenCTM().inverse());return[p.x-150,p.y-150]};
+const hit=e=>{const[dx,dy]=toSvg(e),d=Math.hypot(dx,dy);let a=Math.atan2(dy,dx);if(a<0)a+=2*Math.PI;return{d,i:Math.round(a/(Math.PI/8))%16,v:Math.max(0,Math.min(5,Math.round(d/20)))}};
+let drag=null;
+W.addEventListener('pointerdown',e=>{
+  const g=e.target.closest('.lab');
+  if(g){const f=FL[g.dataset.i];setFl(f,(cur.flavors[f]+1)%6);return}
+  const h=hit(e);if(h.d>110)return;
+  const f=FL[h.i];setFl(f,cur.flavors[f]===h.v&&h.v>0?0:h.v);
+  drag={i:h.i,v:h.v};
+});
+W.addEventListener('pointermove',e=>{if(!drag||!(e.buttons&1))return;const h=hit(e);if(h.v!==drag.v){drag.v=h.v;setFl(FL[drag.i],h.v)}});
+['pointerup','pointercancel','pointerleave'].forEach(t=>W.addEventListener(t,()=>drag=null));
+W.addEventListener('keydown',e=>{const g=e.target.closest('.lab');if(!g)return;const f=FL[g.dataset.i],v=cur.flavors[f];
+  const nv={ArrowUp:v+1,ArrowRight:v+1,ArrowDown:v-1,ArrowLeft:v-1,Home:0,End:5,Enter:(v+1)%6,' ':(v+1)%6}[e.key];
+  if(nv==null)return;e.preventDefault();setFl(f,Math.max(0,Math.min(5,nv)))});
+$('#clearw').onclick=()=>{const prev={...cur.flavors};if(!FL.some(f=>prev[f]))return;cur.flavors=zero();wheel();changed();toast('Flavor wheel cleared.',()=>{cur.flavors=prev;wheel();changed()})};
+
+/* ---------- toast ---------- */
+function toast(t,undo){$('#tmsg').textContent=t;undoFn=undo||null;$('#tundo').hidden=!undo;$('#toast').hidden=false;clearTimeout(tTimer);tTimer=setTimeout(()=>{$('#toast').hidden=true;undoFn=null},undo?7000:3000)}
+$('#tundo').onclick=()=>{const f=undoFn;undoFn=null;$('#toast').hidden=true;f&&f()};
+
+/* ---------- card actions ---------- */
+const hasContent=t=>!!(t.name||t.creamery||t.notes||t.rating||t.texture||t.milk.length||FL.some(f=>t.flavors[f]));
+function replace(next,label){
+  const prev=cur;cur=norm(next);fill();draft();
+  if(!prev.id&&hasContent(prev))toast(label+' Your unsaved card was set aside.',()=>{cur=prev;fill();draft()});
+  else if(label)toast(label);
+}
+$('#new').onclick=()=>replace(blank(),'Fresh card.');
+$('#save').onclick=async()=>{
+  if(!cur.name.trim()){$('#msg').textContent='Give the cheese a name before saving.';$('#name').focus();return}
+  if(!store){$('#msg').textContent='The journal is still loading. Try again in a moment.';return}
+  const now=Date.now();
+  const t={...norm(cur),name:cur.name.trim(),id:cur.id||('t'+now.toString(36)+Math.random().toString(36).slice(2,6)),created:cur.created||now,updated:now};
+  try{await store.save(t);cur=norm(t);draft();mode();list();toast('Saved '+t.name+'.')}
+  catch{toast('Couldn’t save that. Try again.')}
+};
+
+/* ---------- journal ---------- */
+const stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+function row(t){
+  const sub=[t.creamery,t.origin].filter(Boolean).join(' · ');
+  const det=[nice(t.date),(t.milk||[]).join('/')+(t.raw?' (raw)':''),t.texture].filter(Boolean).join(' · ');
+  return `<li class="ent${t.id===cur.id?' cur':''}" data-id="${esc(t.id)}">
+  <button class="open" type="button" aria-label="Open ${esc(t.name)}"><svg class="mini" viewBox="44 44 212 212" aria-hidden="true"><circle cx="150" cy="150" r="100"/><circle cx="150" cy="150" r="50"/><path d="${polyD(norm(t).flavors)}"/></svg>
+  <span class="meta"><b>${esc(t.name)}</b>${sub?`<span>${esc(sub)}</span>`:''}<span class="st" aria-label="${t.rating||0} of 5 stars">${stars(t.rating||0)}</span>${det?`<span>${esc(det)}</span>`:''}</span></button>
+  <button class="del" type="button" aria-label="Delete ${esc(t.name)}">Delete</button></li>`;
+}
+function list(){
+  const q=$('#q').value.trim().toLowerCase(),so=$('#sort').value;
+  const a=items.filter(t=>!q||[t.name,t.creamery,t.origin,t.notes,t.rind,t.texture,...(t.milk||[])].join(' ').toLowerCase().includes(q));
+  const byDate=(x,y)=>(y.date||'').localeCompare(x.date||'')||(y.created||0)-(x.created||0);
+  a.sort(so==='rating'?(x,y)=>(y.rating||0)-(x.rating||0)||byDate(x,y):so==='name'?(x,y)=>(x.name||'').localeCompare(y.name||''):byDate);
+  $('#list').innerHTML=a.length?a.map(row).join(''):`<li class="empty">${items.length?'No cheeses match that search.':gotData||store?.kind==='local'?'No cheeses yet. Fill in the card and press Save tasting, and each one will be listed here.':'Loading…'}</li>`;
+  $('#sN').textContent=items.length;
+  const r=items.filter(t=>t.rating>0);
+  $('#sA').textContent=r.length?(r.reduce((s,t)=>s+t.rating,0)/r.length).toFixed(1)+' ★':'–';
+  const tot=zero();items.forEach(t=>FL.forEach(f=>tot[f]+=+(t.flavors?.[f])||0));
+  const best=FL.reduce((b,f)=>tot[f]>tot[b]?f:b,FL[0]);
+  $('#sF').textContent=tot[best]>0?cap(best):'–';
+}
+$('#q').addEventListener('input',list);$('#sort').addEventListener('change',list);
+$('#list').addEventListener('click',async e=>{
+  const li=e.target.closest('.ent');if(!li)return;
+  const t=items.find(x=>x.id===li.dataset.id);if(!t)return;
+  if(e.target.closest('.del')){
+    const copy=norm(t);
+    try{await store.del(t.id)}catch{toast('Couldn’t delete that. Try again.');return}
+    if(cur.id===t.id){cur.id=null;mode();draft()}
+    toast('Deleted '+t.name+'.',()=>store.save(copy).catch(()=>toast('Couldn’t restore it.')));
+    return;
+  }
+  replace(t,'Opened '+t.name+'.');
+  if(innerWidth<980)$('.card').scrollIntoView({behavior:'smooth',block:'start'});
+});
+$('#export').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(items,null,2)],{type:'application/json'}));a.download='cheese-journal-'+today()+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Backup exported.')}catch{toast('Couldn’t export. Try Copy as JSON instead.')}};
+$('#import').onclick=()=>{if(!store){toast('The journal is still loading.');return}$('#file').click()};
+$('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  let arr;try{arr=JSON.parse(await f.text());if(!Array.isArray(arr))throw 0}catch{toast('That file isn’t a journal backup.');return}
+  let n=0;for(const raw of arr){if(!raw||typeof raw!=='object'||!raw.id||!raw.name)continue;const t=norm(raw);const old=items.find(x=>x.id===t.id);if(old&&(old.updated||0)>=(t.updated||0))continue;try{await store.save(t);n++}catch{}}
+  toast(n?`Imported ${n} tasting${n>1?'s':''}.`:'Nothing new in that backup.')};
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(items,null,2));toast('Journal copied as JSON.')}catch{toast('Your browser blocked copying.')}};
+
+/* ---------- storage ---------- */
+const status=t=>$('#status').textContent=t;
+function useLocal(note){
+  if(store)return;
+  try{items=JSON.parse(localStorage.getItem(LS)||'[]').map(norm)}catch{items=[]}
+  const persist=()=>{try{localStorage.setItem(LS,JSON.stringify(items))}catch{status('This browser isn’t keeping entries. Export a backup to keep them.')}};
+  store={kind:'local',
+    save:async t=>{const i=items.findIndex(x=>x.id===t.id);i<0?items.push(t):items[i]=t;persist();list()},
+    del:async id=>{items=items.filter(x=>x.id!==id);persist();list()}};
+  status(note||'Entries are saved on this device. Export a backup now and then.');list();
+}
+async function useDb(){
+  const c=window.claude;
+  if(!c||!c.use){useLocal();return}
+  const timer=setTimeout(()=>{if(!store)useLocal();else if(!gotData)status('Still loading your journal…')},10000);
+  try{
+    const[db,user]=await Promise.all([c.use('db'),c.use('user')]);
+    if(!db||!user)throw 0;
+    const uid=await user.id();
+    if(!uid)throw 0;
+    if(store){clearTimeout(timer);return}
+    const path='data/users/'+uid;
+    store={kind:'db',save:t=>db.doc(path+'/'+t.id).set(t),del:id=>db.doc(path+'/'+id).delete()};
+    db.collection(path).onSnapshot(snap=>{
+      clearTimeout(timer);gotData=true;
+      items=snap.docs.map(d=>{const v=d.data();return norm({...v,id:v.id||d.id})});
+      status('Saved to your Claude account and private to you.');list();
+    },()=>{clearTimeout(timer);status('Couldn’t load your journal. Reload the page to try again.')});
+  }catch{clearTimeout(timer);if(!store)useLocal()}
+}
+
+/* ---------- boot ---------- */
+const start=d=>{
+  let dr=null;try{dr=JSON.parse(localStorage.getItem(DR)||'null')}catch{}
+  cur=norm((d&&d.cur)||dr||blank());fill();useDb();
+};
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+window.claude?.hot?.snapshot?.(()=>({cur}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
